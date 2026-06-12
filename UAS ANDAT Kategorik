@@ -1,0 +1,87 @@
+# MEMANGGIL DATA
+setwd("C:/Users/ASUS/Downloads")
+getwd()
+
+# Import data
+data = read.csv("Data UAS Stress Mahasiswa.csv")
+data
+
+# Melihat data
+head(data)
+str(data)
+summary(data)
+
+# REGRESI LOGISTIK BINER
+model <- glm(Y ~ Jam_Tidur + Deadline + Mata_Kuliah,
+             family = binomial(link = "logit"),
+             data = data)
+
+summary(model)
+
+# UJI LIKELIHOOD RATIO TEST
+anova(model, test = "Chisq")
+
+# ODDS RATIO
+exp(coef(model))
+
+# INTERVAL KEPERCAYAAN ODDS RATIO
+exp(confint(model))
+
+# NILAI PREDIKSI
+probabilitas <- predict(model,
+                        type = "response")
+
+probabilitas
+
+# KLASIFIKASI
+prediksi <- ifelse(probabilitas > 0.5, 1, 0)
+
+table(Prediksi = prediksi,
+      Aktual = data$Y)
+
+# AKURASI MODEL
+mean(prediksi == data$Y)
+
+# PSEUDO R SQUARE
+install.packages("pscl")
+library(pscl)
+
+pR2(model)
+
+# HOSMER LEMESHOW TEST
+install.packages("ResourceSelection")
+library(ResourceSelection)
+
+hoslem.test(data$Y,
+            fitted(model))
+
+# DEVIANCE
+model$deviance
+model$null.deviance
+
+# RESIDUAL
+residuals(model)
+
+# DIAGNOSTIK PENGARUH
+cooks.distance(model)
+
+plot(cooks.distance(model),
+     type="h",
+     main="Cook's Distance")
+
+abline(h=4/nrow(data),
+       lty=2)
+
+# GRAFIK REGRESI LOGISTIK
+library(ggplot2)
+
+ggplot(data,
+       aes(x=Jam_Tidur,
+           y=Y)) +
+  geom_point() +
+  stat_smooth(method="glm",
+              method.args=list(
+                family="binomial"),
+              se=FALSE) +
+  labs(x="Jam Tidur",
+       y="Probabilitas Stres")
